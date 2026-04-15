@@ -106,6 +106,7 @@
 
         /* ===== Legend ===== */
         .legend {
+            position: relative;
             background: rgba(10,10,10,0.88); backdrop-filter: blur(20px);
             padding: 16px 22px; border-radius: 16px;
             box-shadow: 0 8px 40px rgba(0,0,0,0.5); border: 1px solid rgba(212,165,116,0.12);
@@ -152,7 +153,7 @@
 
         /* ===== Weather Panel ===== */
         .weather-panel {
-            position: absolute; top: 120px; right: 12px; z-index: 1000;
+            position: absolute; top: 120px; left: 12px; z-index: 1000;
             background: rgba(10,10,10,0.88); backdrop-filter: blur(20px);
             padding: 12px 16px; border-radius: 14px;
             box-shadow: 0 6px 28px rgba(0,0,0,0.45); border: 1px solid rgba(212,165,116,0.12);
@@ -180,6 +181,23 @@
         .weather-panel .wt-day .wt-desc { color: rgba(245,222,179,0.5); }
         .weather-panel .wt-loading { font-size: 11px; color: rgba(245,222,179,0.4); text-align: center; padding: 8px 0; }
         .weather-panel .wt-error { font-size: 11px; color: rgba(248,113,113,0.7); text-align: center; padding: 8px 0; }
+        .panel-close {
+            position: absolute; top: 8px; right: 10px; width: 20px; height: 20px;
+            border-radius: 50%; border: none; cursor: pointer; font-size: 12px; line-height: 20px;
+            text-align: center; color: rgba(212,165,116,0.5); background: rgba(255,255,255,0.06);
+            transition: all 0.3s; font-family: "Noto Serif SC", serif; padding: 0;
+        }
+        .panel-close:hover { color: #f5deb3; background: rgba(212,165,116,0.15); }
+        .panel-restore {
+            position: absolute; z-index: 1000; width: 32px; height: 32px; border-radius: 50%;
+            border: 1px solid rgba(212,165,116,0.25); cursor: pointer; font-size: 14px;
+            line-height: 32px; text-align: center; color: #d4a574;
+            background: rgba(10,10,10,0.88); backdrop-filter: blur(10px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.4); transition: all 0.3s;
+            font-family: "Noto Serif SC", serif; display: none; padding: 0;
+        }
+        .panel-restore:hover { background: rgba(212,165,116,0.15); transform: scale(1.1); }
+        .panel-restore.show { display: block; }
 
         /* ===== Nav Button in Popup ===== */
         .popup-content .nav-btn {
@@ -236,10 +254,13 @@
     </div>
     <div id="map"></div>
     <div class="weather-panel" id="weatherPanel">
+        <button class="panel-close" onclick="togglePanel('weather')" title="隐藏天气">&times;</button>
         <div class="wt-title">安吉天气</div>
         <div class="wt-loading" id="wtLoading">加载中...</div>
         <div id="wtContent" style="display:none"></div>
     </div>
+    <button class="panel-restore" id="weatherRestore" style="top:120px;left:12px;" onclick="togglePanel('weather')" title="显示天气">&#9728;</button>
+    <button class="panel-restore" id="legendRestore" style="bottom:24px;left:12px;" onclick="togglePanel('legend')" title="显示行程总览">&#9776;</button>
     <div class="tips-toggle" onclick="toggleTips()" title="注意事项">!</div>
     <div class="tips-panel" id="tipsPanel">
         <h4>出行注意事项</h4>
@@ -277,6 +298,17 @@
     function showBigImg(src){ var o=document.getElementById('imgOverlay'); document.getElementById('overlayImg').src=src; o.classList.add('active'); }
     function openNav(lat,lng,name){ window.open('https://uri.amap.com/marker?position='+lng+','+lat+'&name='+encodeURIComponent(name),'_blank'); }
     function toggleTips(){ document.getElementById('tipsPanel').classList.toggle('hidden'); }
+    function togglePanel(type){
+        if(type==='weather'){
+            var p=document.getElementById('weatherPanel'), r=document.getElementById('weatherRestore');
+            if(p.style.display==='none'){ p.style.display=''; r.classList.remove('show'); }
+            else { p.style.display='none'; r.classList.add('show'); }
+        } else if(type==='legend'){
+            var p=document.getElementById('legendPanel'), r=document.getElementById('legendRestore');
+            if(p.style.display==='none'){ p.style.display=''; r.classList.remove('show'); }
+            else { p.style.display='none'; r.classList.add('show'); }
+        }
+    }
 
     // Weather icon mapping
     var wtIcons = {'100':'&#9728;','101':'&#9925;','102':'&#9925;','103':'&#9925;','104':'&#9729;','150':'&#9728;','151':'&#9925;','152':'&#9925;','153':'&#9925;','154':'&#9729;','300':'&#127783;','301':'&#127783;','302':'&#9889;','303':'&#9889;','304':'&#9889;','305':'&#127782;','306':'&#127783;','307':'&#127783;','308':'&#127783;','309':'&#127782;','310':'&#127783;','311':'&#127783;','312':'&#127783;','313':'&#127783;','314':'&#127782;','315':'&#127783;','316':'&#127783;','317':'&#127783;','318':'&#127783;','350':'&#127782;','351':'&#127783;','399':'&#127783;','400':'&#127784;','401':'&#127784;','402':'&#127784;','403':'&#127784;','404':'&#127784;','405':'&#127784;','406':'&#127784;','407':'&#127784;','408':'&#127784;','409':'&#127784;','410':'&#127784;','456':'&#127784;','457':'&#127784;','499':'&#127784;','500':'&#127788;','501':'&#127788;','502':'&#127788;','503':'&#127788;','504':'&#128168;','507':'&#128168;','508':'&#128168;','509':'&#127788;','510':'&#127788;','511':'&#127788;','512':'&#128168;','513':'&#127788;','514':'&#128168;','515':'&#128168;','900':'&#9728;','901':'&#127784;','999':'&#10067;'};
@@ -489,7 +521,8 @@
     var legend=L.control({position:'bottomleft'});
     legend.onAdd=function(){
         var div=L.DomUtil.create('div','legend');
-        div.innerHTML='<h4>山水画廊 · 行程总览</h4>'
+        div.id='legendPanel';
+        div.innerHTML='<button class="panel-close" onclick="togglePanel(\'legend\')" title="隐藏总览">&times;</button><h4>山水画廊 · 行程总览</h4>'
         +'<div class="legend-item"><div class="legend-dot" style="background:#c9a96e"></div><span>萍萍宾馆（天荒坪镇 · 连住2晚）</span></div>'
         +'<div class="legend-item"><div class="legend-dot" style="background:#8b9eb5"></div><span>安吉高铁站</span></div>'
         +'<div class="legend-item"><div class="legend-dot" style="background:#7eb8c9"></div><span>余村（两山理论发源地）</span></div>'
