@@ -80,6 +80,7 @@
             border: 1px solid rgba(201,169,110,0.15);
         }
         .popup-content .photo-gallery img:hover { transform: scale(1.06); box-shadow: 0 6px 24px rgba(0,0,0,0.4); }
+        .popup-content .photo-gallery img[data-lazy] { background: linear-gradient(135deg, #e8e0d4, #d4ccc0); }
         .popup-content .optional-notice {
             margin: 6px 0; padding: 6px 10px; border-radius: 8px;
             background: rgba(212,165,116,0.08); border-left: 3px solid #c9a96e;
@@ -163,6 +164,7 @@
         .weather-panel .wt-title {
             font-size: 12px; font-weight: 700; color: #d4a574; letter-spacing: 1px;
             margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid rgba(212,165,116,0.15);
+            display: flex; align-items: center; justify-content: space-between; padding-right: 26px;
         }
         .weather-panel .wt-now {
             display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
@@ -239,6 +241,115 @@
         .tips-panel .tips-cat:first-of-type { margin-top: 0; }
         .tips-panel ul { padding: 0 0 0 16px; margin: 0; }
         .tips-panel ul li { margin: 2px 0; color: rgba(245,222,179,0.65); font-size: 11px; }
+
+        /* ===== Responsive Mobile ===== */
+        @media (max-width: 768px) {
+            .title-bar { padding: 10px 20px; border-radius: 12px; top: 10px; }
+            .title-bar h1 { font-size: 16px; letter-spacing: 2px; }
+            .title-bar .subtitle { font-size: 9px; letter-spacing: 1px; }
+            .day-filter { top: 68px; padding: 6px 10px; gap: 5px; border-radius: 10px; }
+            .day-btn { padding: 5px 12px; font-size: 11px; border-radius: 8px; }
+            .weather-panel { top: 108px; left: 8px; right: 8px; width: auto; max-width: 280px; padding: 10px 12px; border-radius: 12px; min-width: unset; }
+            .weather-panel .wt-now .wt-temp { font-size: 22px; }
+            .weather-panel .wt-now .wt-info { font-size: 10px; }
+            .weather-panel .wt-day { font-size: 9px; padding: 4px 2px; }
+            .weather-panel .wt-day .wt-icon { font-size: 15px; }
+            .weather-panel .wt-day .wt-range { font-size: 10px; }
+            .tips-panel { right: 8px; width: calc(100vw - 16px); max-width: 280px; padding: 12px 14px; border-radius: 12px; bottom: 120px; }
+            .tips-toggle { right: 8px; width: 32px; height: 32px; line-height: 32px; font-size: 16px; }
+            .legend { max-width: calc(100vw - 16px); padding: 12px 14px; font-size: 11px; border-radius: 12px; }
+            .legend h4 { font-size: 13px; }
+            .popup-content { min-width: 200px; max-width: 280px; font-size: 12px; }
+            .popup-content h3 { font-size: 14px; }
+            .popup-content .photo-gallery img { width: 120px; height: 88px; border-radius: 8px; }
+            .popup-content .route-list li { font-size: 11px; padding: 3px 0 3px 18px; }
+            .popup-content .nav-btn { font-size: 11px; padding: 6px 0; }
+            .dist-label { font-size: 10px; padding: 3px 10px; }
+            .panel-restore { width: 28px; height: 28px; line-height: 28px; font-size: 12px; }
+            .leaflet-popup-content-wrapper { max-width: calc(100vw - 40px) !important; }
+            .leaflet-popup-content { margin: 10px !important; }
+        }
+
+        @media (max-width: 400px) {
+            .title-bar { padding: 8px 14px; }
+            .title-bar h1 { font-size: 14px; }
+            .day-filter { gap: 3px; padding: 5px 8px; }
+            .day-btn { padding: 4px 9px; font-size: 10px; }
+            .weather-panel { max-width: 240px; }
+            .popup-content { min-width: 180px; max-width: 250px; }
+            .popup-content .photo-gallery img { width: 100px; height: 75px; }
+        }
+
+        /* ===== Photo Gallery Scroll Snap ===== */
+        .popup-content .photo-gallery {
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+        }
+        .popup-content .photo-gallery img {
+            scroll-snap-align: center;
+            flex-shrink: 0;
+        }
+        @media (max-width: 768px) {
+            .popup-content .photo-gallery {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                gap: 6px;
+                padding-bottom: 4px;
+            }
+            .popup-content .photo-gallery::-webkit-scrollbar { height: 3px; }
+            .popup-content .photo-gallery::-webkit-scrollbar-track { background: rgba(0,0,0,0.05); border-radius: 3px; }
+            .popup-content .photo-gallery::-webkit-scrollbar-thumb { background: rgba(201,169,110,0.3); border-radius: 3px; }
+        }
+
+        /* ===== Locate Button (inside weather panel title) ===== */
+        .locate-btn {
+            width: 24px; height: 24px; border-radius: 50%; cursor: pointer;
+            background: rgba(212,165,116,0.12); border: 1px solid rgba(212,165,116,0.25);
+            color: #d4a574; font-size: 13px; line-height: 24px; text-align: center;
+            font-family: "Noto Serif SC", serif;
+            transition: all 0.3s; padding: 0; flex-shrink: 0;
+        }
+        .locate-btn:hover { background: rgba(212,165,116,0.25); transform: scale(1.1); }
+        .locate-btn.locating { opacity: 0.5; pointer-events: none; }
+
+        /* ===== My Location Pulse ===== */
+        @keyframes locPulse {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(2.5); opacity: 0; }
+        }
+        .my-loc-marker {
+            width: 16px; height: 16px; position: relative;
+        }
+        .my-loc-dot {
+            width: 16px; height: 16px; background: #4285f4; border-radius: 50%;
+            border: 3px solid #fff; box-shadow: 0 2px 8px rgba(66,133,244,0.5);
+            position: absolute; top: 0; left: 0; z-index: 2;
+        }
+        .my-loc-ring {
+            width: 16px; height: 16px; border-radius: 50%;
+            background: rgba(66,133,244,0.3); position: absolute; top: 0; left: 0; z-index: 1;
+            animation: locPulse 2s ease-out infinite;
+        }
+
+
+        /* ===== Route Animation Marker ===== */
+        .route-anim-dot {
+            width: 14px; height: 14px; border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.8);
+            box-shadow: 0 0 16px var(--anim-color, #c9a96e), 0 0 32px var(--anim-color, #c9a96e);
+            background: var(--anim-color, #c9a96e);
+        }
+
+        /* ===== Weather Badge on Day Buttons ===== */
+        .day-btn .weather-badge {
+            display: inline-block; font-size: 13px; margin-left: 3px; vertical-align: middle;
+            filter: drop-shadow(0 1px 2px rgba(0,0,0,0.3));
+        }
+        .rain-warning {
+            margin: 0 0 8px; padding: 8px 10px; border-radius: 8px;
+            background: rgba(59,130,246,0.12); border-left: 3px solid #60a5fa;
+            font-size: 11px; color: #93c5fd; font-weight: 600;
+        }
     </style>
 </head>
 <body>
@@ -255,7 +366,7 @@
     <div id="map"></div>
     <div class="weather-panel" id="weatherPanel">
         <button class="panel-close" onclick="togglePanel('weather')" title="隐藏天气">&times;</button>
-        <div class="wt-title">安吉天气</div>
+        <div class="wt-title"><span>安吉天气</span><button class="locate-btn" onclick="locateMe()" title="定位到我">&#x1F4CD;</button></div>
         <div class="wt-loading" id="wtLoading">加载中...</div>
         <div id="wtContent" style="display:none"></div>
     </div>
@@ -399,15 +510,15 @@
 
         { name:"余村", lat:30.555, lng:119.550, color:"#7eb8c9", icon:"&#x1F333;", days:["1"], isHome:false,
           tipDir:"left", tipOffset:[-18,0],
-          popup:'<div class="popup-content"><h3>余村</h3><span class="tag" style="background:linear-gradient(135deg,#5a8fa0,#4a7a8a)">Day1 下午</span><div class="photo-gallery"><img src="'+IMG.yucun+'" onclick="showBigImg(this.src)" title="余村" /></div><div class="info-row">"绿水青山就是金山银山"理论发源地</div><div class="info-row"><strong>交通:</strong> 萍萍宾馆出发约20min</div><div class="info-row"><strong>门票:</strong> 免费</div><div class="info-row" style="margin-top:6px"><strong>游玩路线：</strong></div><ul class="route-list"><li><span class="spot-name">游客中心</span><br><span class="spot-tip">取地图，了解路线</span></li><li><span class="spot-name">骑行/步行进入村庄</span><br><span class="spot-tip">建议租自行车，沿途竹林风光</span></li><li><span class="spot-name">"两山"石碑</span><br><span class="spot-tip">必打卡地标，拍照留念</span></li><li><span class="spot-name">余村展示馆</span><br><span class="spot-tip">了解村史与两山理论</span></li><li><span class="spot-name">余村绿道</span><br><span class="spot-tip">骑行一段，竹海环绕</span></li><li><span class="spot-name">冷水洞水库</span><br><span class="spot-tip">湖光山色，适合驻足</span></li><li><span class="spot-name">瀑布咖啡</span><br><span class="spot-tip">矿坑+瀑布，适合拍照</span></li><li><span class="spot-name">天禄露营公园</span><br><span class="spot-tip">草坪休憩，远眺竹海</span></li><li><span class="spot-name">返程</span><br><span class="spot-tip">回萍萍宾馆 ~20min</span></li></ul><div class="nav-btn" onclick="openNav(30.555,119.550,\'余村\')">导航到这里</div></div>' },
+          popup:'<div class="popup-content"><h3>余村</h3><span class="tag" style="background:linear-gradient(135deg,#5a8fa0,#4a7a8a)">Day1 下午</span><div class="photo-gallery"><img data-lazy="yucun" onclick="showBigImg(this.src)" title="余村" /></div><div class="info-row">"绿水青山就是金山银山"理论发源地</div><div class="info-row"><strong>交通:</strong> 萍萍宾馆出发约20min</div><div class="info-row"><strong>门票:</strong> 免费</div><div class="info-row" style="margin-top:6px"><strong>游玩路线：</strong></div><ul class="route-list"><li><span class="spot-name">游客中心</span><br><span class="spot-tip">取地图，了解路线</span></li><li><span class="spot-name">骑行/步行进入村庄</span><br><span class="spot-tip">建议租自行车，沿途竹林风光</span></li><li><span class="spot-name">"两山"石碑</span><br><span class="spot-tip">必打卡地标，拍照留念</span></li><li><span class="spot-name">余村展示馆</span><br><span class="spot-tip">了解村史与两山理论</span></li><li><span class="spot-name">余村绿道</span><br><span class="spot-tip">骑行一段，竹海环绕</span></li><li><span class="spot-name">冷水洞水库</span><br><span class="spot-tip">湖光山色，适合驻足</span></li><li><span class="spot-name">瀑布咖啡</span><br><span class="spot-tip">矿坑+瀑布，适合拍照</span></li><li><span class="spot-name">天禄露营公园</span><br><span class="spot-tip">草坪休憩，远眺竹海</span></li><li><span class="spot-name">返程</span><br><span class="spot-tip">回萍萍宾馆 ~20min</span></li></ul><div class="nav-btn" onclick="openNav(30.555,119.550,\'余村\')">导航到这里</div></div>' },
 
         { name:"藏龙百瀑", lat:30.483, lng:119.520, color:"#8baa6e", icon:"&#x1F4A7;", days:["2"], isHome:false,
           tipDir:"left", tipOffset:[-18,0],
-          popup:'<div class="popup-content"><h3>藏龙百瀑</h3><span class="tag" style="background:linear-gradient(135deg,#6b8a50,#567040)">Day2 上午</span><div class="photo-gallery"><img src="'+IMG.canglong1+'" onclick="showBigImg(this.src)" title="藏龙百瀑" /><img src="'+IMG.canglong2+'" onclick="showBigImg(this.src)" title="藏龙百瀑" /></div><div class="info-row"><strong>交通:</strong> 宾馆出发10-15min，15-25元</div><div class="info-row"><strong>门票:</strong> 48-55元/人（网购）</div><div class="info-row"><strong>开放:</strong> 8:00-17:00</div><div class="info-row"><strong>游玩:</strong> 2-3小时，浙江最大瀑布群</div><div class="info-row" style="margin-top:6px"><strong>游玩路线：</strong></div><ul class="route-list"><li><span class="spot-name">入口</span><br><span class="spot-tip">检票进入景区</span></li><li><span class="spot-name">沿溪上行</span><br><span class="spot-tip">溪水潺潺，石阶蜿蜒</span></li><li><span class="spot-name">神龟听瀑</span><br><span class="spot-tip">形似神龟，驻足观赏</span></li><li><span class="spot-name">虹贯龙门</span><br><span class="spot-tip">彩虹桥+瀑布，出片</span></li><li><span class="spot-name">长龙飞瀑</span><br><span class="spot-core">核心打卡点，最壮观瀑布</span></li><li><span class="spot-name">龙登台</span><br><span class="spot-tip">山顶观景台，远眺群山</span></li><li><span class="spot-name">下山返回</span><br><span class="spot-tip">原路或环线下山</span></li></ul><div class="nav-btn" onclick="openNav(30.483,119.520,\'藏龙百瀑\')">导航到这里</div></div>' },
+          popup:'<div class="popup-content"><h3>藏龙百瀑</h3><span class="tag" style="background:linear-gradient(135deg,#6b8a50,#567040)">Day2 上午</span><div class="photo-gallery"><img data-lazy="canglong1" onclick="showBigImg(this.src)" title="藏龙百瀑" /><img data-lazy="canglong2" onclick="showBigImg(this.src)" title="藏龙百瀑" /></div><div class="info-row"><strong>交通:</strong> 宾馆出发10-15min，15-25元</div><div class="info-row"><strong>门票:</strong> 48-55元/人（网购）</div><div class="info-row"><strong>开放:</strong> 8:00-17:00</div><div class="info-row"><strong>游玩:</strong> 2-3小时，浙江最大瀑布群</div><div class="info-row" style="margin-top:6px"><strong>游玩路线：</strong></div><ul class="route-list"><li><span class="spot-name">入口</span><br><span class="spot-tip">检票进入景区</span></li><li><span class="spot-name">沿溪上行</span><br><span class="spot-tip">溪水潺潺，石阶蜿蜒</span></li><li><span class="spot-name">神龟听瀑</span><br><span class="spot-tip">形似神龟，驻足观赏</span></li><li><span class="spot-name">虹贯龙门</span><br><span class="spot-tip">彩虹桥+瀑布，出片</span></li><li><span class="spot-name">长龙飞瀑</span><br><span class="spot-core">核心打卡点，最壮观瀑布</span></li><li><span class="spot-name">龙登台</span><br><span class="spot-tip">山顶观景台，远眺群山</span></li><li><span class="spot-name">下山返回</span><br><span class="spot-tip">原路或环线下山</span></li></ul><div class="nav-btn" onclick="openNav(30.483,119.520,\'藏龙百瀑\')">导航到这里</div></div>' },
 
         { name:"长谷洞天", lat:30.490, lng:119.565, color:"#b5986a", icon:"&#x2B50;", days:["2"], isHome:false,
           tipDir:"left", tipOffset:[-18,0],
-          popup:'<div class="popup-content"><h3>长谷洞天</h3><span class="tag" style="background:linear-gradient(135deg,#a08050,#8a6c3e)">Day2 下午</span> <span class="optional-tag">可选</span><div class="optional-notice">此景点为可选项，如时间或体力不够可跳过，直接返回宾馆休息</div><div class="photo-gallery"><img src="'+IMG.changgu1+'" onclick="showBigImg(this.src)" title="长谷洞天" /><img src="'+IMG.changgu2+'" onclick="showBigImg(this.src)" title="长谷洞天" /></div><div class="info-row"><strong>交通:</strong> 宾馆出发20-30min，30-50元</div><div class="info-row"><strong>门票:</strong> 约45-55元/人</div><div class="info-row"><strong>游玩:</strong> 1.5-3小时，溶洞 + 峡谷 + 瀑布</div><div class="info-row" style="margin-top:6px"><strong>游玩路线：</strong></div><ul class="route-list"><li><span class="spot-name">入口</span><br><span class="spot-tip">检票，步行进入景区</span></li><li><span class="spot-name">步行10分钟</span><br><span class="spot-tip">沿溪谷小路深入</span></li><li><span class="spot-name">龙潭瀑布</span><br><span class="spot-core">核心打卡点，秋千+竹筏拍照</span></li><li><span class="spot-name">继续往里走</span><br><span class="spot-tip">沿步道深入峡谷</span></li><li><span class="spot-name">鸳鸯潭</span><br><span class="spot-tip">清幽水潭，静谧安宁</span></li><li><span class="spot-name">小山峡</span><br><span class="spot-tip">峡谷风光，两壁夹峙</span></li><li><span class="spot-name">电站地下厂房参观</span><br><span class="spot-tip">独特工业遗迹</span></li><li><span class="spot-name">原路返回</span><br><span class="spot-tip">沿来路返回出口</span></li></ul><div class="nav-btn" onclick="openNav(30.490,119.565,\'长谷洞天\')">导航到这里</div></div>' },
+          popup:'<div class="popup-content"><h3>长谷洞天</h3><span class="tag" style="background:linear-gradient(135deg,#a08050,#8a6c3e)">Day2 下午</span> <span class="optional-tag">可选</span><div class="optional-notice">此景点为可选项，如时间或体力不够可跳过，直接返回宾馆休息</div><div class="photo-gallery"><img data-lazy="changgu1" onclick="showBigImg(this.src)" title="长谷洞天" /><img data-lazy="changgu2" onclick="showBigImg(this.src)" title="长谷洞天" /></div><div class="info-row"><strong>交通:</strong> 宾馆出发20-30min，30-50元</div><div class="info-row"><strong>门票:</strong> 约45-55元/人</div><div class="info-row"><strong>游玩:</strong> 1.5-3小时，溶洞 + 峡谷 + 瀑布</div><div class="info-row" style="margin-top:6px"><strong>游玩路线：</strong></div><ul class="route-list"><li><span class="spot-name">入口</span><br><span class="spot-tip">检票，步行进入景区</span></li><li><span class="spot-name">步行10分钟</span><br><span class="spot-tip">沿溪谷小路深入</span></li><li><span class="spot-name">龙潭瀑布</span><br><span class="spot-core">核心打卡点，秋千+竹筏拍照</span></li><li><span class="spot-name">继续往里走</span><br><span class="spot-tip">沿步道深入峡谷</span></li><li><span class="spot-name">鸳鸯潭</span><br><span class="spot-tip">清幽水潭，静谧安宁</span></li><li><span class="spot-name">小山峡</span><br><span class="spot-tip">峡谷风光，两壁夹峙</span></li><li><span class="spot-name">电站地下厂房参观</span><br><span class="spot-tip">独特工业遗迹</span></li><li><span class="spot-name">原路返回</span><br><span class="spot-tip">沿来路返回出口</span></li></ul><div class="nav-btn" onclick="openNav(30.490,119.565,\'长谷洞天\')">导航到这里</div></div>' },
 
         { name:"横路换乘", lat:30.575, lng:119.600, color:"#b07070", icon:"&#x1F68C;", days:["3"], isHome:false,
           tipDir:"bottom", tipOffset:[0,18],
@@ -456,6 +567,20 @@
             permanent:true, direction: p.tipDir || 'bottom', offset: p.tipOffset || [0,18], opacity:1, className:'cinema-tip'
         });
         m._d=p.days; markers.push(m);
+    });
+
+    // Lazy load images when popup opens
+    map.on('popupopen', function(e) {
+        var container = e.popup.getElement();
+        if (!container) return;
+        var imgs = container.querySelectorAll('img[data-lazy]');
+        imgs.forEach(function(img) {
+            var key = img.getAttribute('data-lazy');
+            if (IMG[key]) {
+                img.src = IMG[key];
+                img.removeAttribute('data-lazy');
+            }
+        });
     });
 
     routes.forEach(function(r) {
@@ -536,6 +661,270 @@
         return div;
     };
     legend.addTo(map);
+
+    // ========== Route Animation ==========
+    var animMarker = null;
+    var animFrame = null;
+
+    function animateRoute(dayRoutes, color) {
+        // Stop any existing animation
+        if (animFrame) cancelAnimationFrame(animFrame);
+        if (animMarker && map.hasLayer(animMarker)) map.removeLayer(animMarker);
+
+        // Collect all points for this day's routes in order
+        var allPts = [];
+        dayRoutes.forEach(function(r) {
+            r.points.forEach(function(p, i) {
+                if (i === 0 && allPts.length > 0) return; // skip duplicate junction point
+                allPts.push(L.latLng(p[0], p[1]));
+            });
+        });
+        if (allPts.length < 2) return;
+
+        // Calculate total pixel distance for even speed
+        var segments = [];
+        var totalDist = 0;
+        for (var i = 0; i < allPts.length - 1; i++) {
+            var d = allPts[i].distanceTo(allPts[i + 1]);
+            segments.push(d);
+            totalDist += d;
+        }
+
+        var duration = 2500; // ms
+        var startTime = null;
+        var icon = L.divIcon({
+            className: '',
+            html: '<div class="route-anim-dot" style="--anim-color:' + color + '"></div>',
+            iconSize: [14, 14], iconAnchor: [7, 7]
+        });
+        animMarker = L.marker(allPts[0], { icon: icon, interactive: false, zIndexOffset: 1000 }).addTo(map);
+
+        function step(ts) {
+            if (!startTime) startTime = ts;
+            var progress = Math.min((ts - startTime) / duration, 1);
+            var traveled = progress * totalDist;
+
+            // Find which segment we're on
+            var acc = 0;
+            for (var i = 0; i < segments.length; i++) {
+                if (acc + segments[i] >= traveled) {
+                    var segProgress = (traveled - acc) / segments[i];
+                    var lat = allPts[i].lat + (allPts[i + 1].lat - allPts[i].lat) * segProgress;
+                    var lng = allPts[i].lng + (allPts[i + 1].lng - allPts[i].lng) * segProgress;
+                    animMarker.setLatLng([lat, lng]);
+                    break;
+                }
+                acc += segments[i];
+            }
+
+            if (progress < 1) {
+                animFrame = requestAnimationFrame(step);
+            } else {
+                // Fade out after reaching destination
+                setTimeout(function() {
+                    if (animMarker && map.hasLayer(animMarker)) map.removeLayer(animMarker);
+                }, 600);
+            }
+        }
+        animFrame = requestAnimationFrame(step);
+    }
+
+    // Patch filterDay to trigger animation
+    var _origFilterDay = filterDay;
+    filterDay = function(day) {
+        _origFilterDay(day);
+        if (day !== 'all') {
+            var dayRoutes = routes.filter(function(r) { return r.day === day; });
+            var color = dayRoutes.length > 0 ? dayRoutes[0].color : '#c9a96e';
+            animateRoute(dayRoutes, color);
+        } else {
+            if (animFrame) cancelAnimationFrame(animFrame);
+            if (animMarker && map.hasLayer(animMarker)) map.removeLayer(animMarker);
+        }
+    };
+
+    // ========== Locate Me ==========
+    var myLocMarker = null;
+
+    var mapClickMode = false;
+
+    function showMyLocation(lat, lng, source) {
+        // Remove old marker
+        if (myLocMarker && map.hasLayer(myLocMarker)) map.removeLayer(myLocMarker);
+
+        var icon = L.divIcon({
+            className: '',
+            html: '<div class="my-loc-marker"><div class="my-loc-ring"></div><div class="my-loc-dot"></div></div>',
+            iconSize: [16, 16], iconAnchor: [8, 8]
+        });
+        myLocMarker = L.marker([lat, lng], { icon: icon, zIndexOffset: 900 }).addTo(map);
+
+        // Find nearest POI
+        var nearest = null, minDist = Infinity;
+        pois.forEach(function(p) {
+            var d = L.latLng(lat, lng).distanceTo(L.latLng(p.lat, p.lng));
+            if (d < minDist) { minDist = d; nearest = p; }
+        });
+        var distText = minDist < 1000 ? Math.round(minDist) + 'm' : (minDist / 1000).toFixed(1) + 'km';
+        var tip = '<b>我的位置</b>';
+        if (source === 'ip') tip += ' <span style="font-size:10px;color:rgba(245,222,179,0.4)">(IP定位)</span>';
+        if (source === 'manual') tip += ' <span style="font-size:10px;color:rgba(245,222,179,0.4)">(手动)</span>';
+        tip += '<br>距' + nearest.name + ' ' + distText;
+        myLocMarker.bindTooltip(tip, {
+            permanent: true, direction: 'top', offset: [0, -12], opacity: 1, className: 'cinema-tip'
+        });
+
+        // Fit view to include my location and nearest POI
+        map.fitBounds(L.latLngBounds([lat, lng], [nearest.lat, nearest.lng]).pad(0.3));
+    }
+
+    // Enter manual click-to-locate mode
+    function enterManualLocate(btn) {
+        btn.classList.remove('locating');
+        mapClickMode = true;
+        document.getElementById('map').style.cursor = 'crosshair';
+
+        // Show toast hint
+        var toast = document.createElement('div');
+        toast.id = 'locToast';
+        toast.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2000;background:rgba(10,10,10,0.92);color:#f5deb3;padding:14px 28px;border-radius:14px;font-size:14px;font-family:"Noto Serif SC",serif;border:1px solid rgba(212,165,116,0.25);box-shadow:0 8px 32px rgba(0,0,0,0.5);backdrop-filter:blur(16px);pointer-events:none;letter-spacing:1px;';
+        toast.textContent = '请点击地图标记您的位置';
+        document.body.appendChild(toast);
+
+        map.once('click', function(e) {
+            mapClickMode = false;
+            document.getElementById('map').style.cursor = '';
+            var t = document.getElementById('locToast');
+            if (t) t.remove();
+            showMyLocation(e.latlng.lat, e.latlng.lng, 'manual');
+        });
+    }
+
+    // Try multiple IP geolocation APIs, then fall back to manual
+    function ipLocateFallback(btn) {
+        var apis = [
+            { url: 'https://ipwho.is/', parse: function(d) { return d.success ? [d.latitude, d.longitude] : null; } },
+            { url: 'https://ipapi.co/json/', parse: function(d) { return d.latitude ? [d.latitude, d.longitude] : null; } },
+            { url: 'https://ipinfo.io/json?token=', parse: function(d) {
+                if (d.loc) { var p = d.loc.split(','); return [parseFloat(p[0]), parseFloat(p[1])]; }
+                return null;
+            }}
+        ];
+
+        function tryNext(i) {
+            if (i >= apis.length) {
+                // All APIs failed, enter manual mode
+                enterManualLocate(btn);
+                return;
+            }
+            fetch(apis[i].url, { mode: 'cors' })
+                .then(function(r) {
+                    if (!r.ok) throw new Error('HTTP ' + r.status);
+                    return r.json();
+                })
+                .then(function(data) {
+                    var coords = apis[i].parse(data);
+                    if (coords) {
+                        btn.classList.remove('locating');
+                        showMyLocation(coords[0], coords[1], 'ip');
+                    } else {
+                        tryNext(i + 1);
+                    }
+                })
+                .catch(function() {
+                    tryNext(i + 1);
+                });
+        }
+        tryNext(0);
+    }
+
+    function locateMe() {
+        // If already in manual click mode, cancel it
+        if (mapClickMode) {
+            mapClickMode = false;
+            document.getElementById('map').style.cursor = '';
+            var t = document.getElementById('locToast');
+            if (t) t.remove();
+            map.off('click');
+        }
+
+        var btn = document.querySelector('.locate-btn');
+        btn.classList.add('locating');
+
+        // Try browser geolocation first (won't work on file://)
+        if (window.location.protocol !== 'file:' && navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(function(pos) {
+                btn.classList.remove('locating');
+                showMyLocation(pos.coords.latitude, pos.coords.longitude, 'gps');
+            }, function() {
+                ipLocateFallback(btn);
+            }, { enableHighAccuracy: true, timeout: 8000 });
+        } else {
+            ipLocateFallback(btn);
+        }
+    }
+
+    // ========== Weather + Day Button Integration ==========
+    var weatherData = null;
+
+    // Override weather fetch to capture data
+    (function patchWeather() {
+        // The weather data is fetched in the IIFE above.
+        // We poll for wtContent to be populated, then extract data.
+        var checkInterval = setInterval(function() {
+            var content = document.getElementById('wtContent');
+            if (content && content.style.display === 'block' && content.innerHTML) {
+                clearInterval(checkInterval);
+                // Re-fetch forecast to get raw data for day buttons
+                var host = 'https://mb5huxd858.re.qweatherapi.com';
+                var key = 'b66fca4d443d4a42b1241cc6fc04bf43';
+                var loc = '119.68,30.63';
+                fetch(host + '/v7/weather/3d?location=' + loc + '&key=' + key)
+                    .then(function(r) { return r.json(); })
+                    .then(function(res) {
+                        if (res.code === '200' && res.daily) {
+                            weatherData = res.daily;
+                            updateDayBtnWeather();
+                            checkRainWarning();
+                        }
+                    });
+            }
+        }, 500);
+    })();
+
+    function updateDayBtnWeather() {
+        if (!weatherData) return;
+        for (var i = 0; i < 3 && i < weatherData.length; i++) {
+            var btn = document.querySelector('.day-btn[data-day="' + (i + 1) + '"]');
+            if (btn && !btn.querySelector('.weather-badge')) {
+                var icon = getWtIcon(weatherData[i].iconDay);
+                var badge = document.createElement('span');
+                badge.className = 'weather-badge';
+                badge.innerHTML = icon;
+                badge.title = weatherData[i].textDay + ' ' + weatherData[i].tempMin + '~' + weatherData[i].tempMax + '°';
+                btn.appendChild(badge);
+            }
+        }
+    }
+
+    function checkRainWarning() {
+        if (!weatherData) return;
+        var rainDays = [];
+        weatherData.forEach(function(d, i) {
+            if (i < 3 && (d.textDay.indexOf('雨') !== -1 || d.textNight.indexOf('雨') !== -1)) {
+                rainDays.push('Day' + (i + 1));
+            }
+        });
+        if (rainDays.length > 0) {
+            var panel = document.getElementById('tipsPanel');
+            var h4 = panel.querySelector('h4');
+            var warn = document.createElement('div');
+            warn.className = 'rain-warning';
+            warn.innerHTML = '&#x1F327; ' + rainDays.join('、') + ' 有雨，建议携带雨具';
+            h4.parentNode.insertBefore(warn, h4.nextSibling);
+        }
+    }
+
     </script>
 </body>
 </html>
